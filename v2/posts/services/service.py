@@ -1,8 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from v2.posts.services.cache import cached
-
+from .cache import CacheManager
 from ..models.builder import PostBuilder
 from ..services.service_validation import ServiceValidator
 from ..utils.exceptions import PostNotFoundError
@@ -48,9 +47,12 @@ class PostsService:
 
         PostRepo.save_post(post)
 
+        CacheManager.invalidate_prefix("posts:get_posts")
+
         return post.slug
 
     @staticmethod
+    @CacheManager.cached("posts:get_post")
     def get_post(
         post_type: PostType, slug: str, allow_unpublished: bool = False
     ) -> AnalysisPost | ArticlePost | HighPotentialPost:
@@ -75,7 +77,7 @@ class PostsService:
         return post
 
     @staticmethod
-    @cached("get_posts")
+    @CacheManager.cached("posts:get_posts")
     def get_posts(
         post_type: PostType,
         allow_unpublished: bool = False,
@@ -140,6 +142,9 @@ class PostsService:
 
         PostRepo.save_post(post)
 
+        CacheManager.invalidate_prefix("posts:get_post")
+        CacheManager.invalidate_prefix("posts:get_posts")
+
         return post.slug
 
     @staticmethod
@@ -156,3 +161,6 @@ class PostsService:
             raise PostNotFoundError(f"Post {post_type}/{slug} not found")
 
         PostRepo.delete_post(post_type, slug)
+
+        CacheManager.invalidate_prefix("posts:get_post")
+        CacheManager.invalidate_prefix("posts:get_posts")
