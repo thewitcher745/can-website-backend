@@ -45,7 +45,7 @@ class BasePostsRouter:
         BasePostsRouter._validate_post_type(post_type)
 
         try:
-            listed_posts = PostsService.list_posts_meta(
+            listed_posts = PostsService.get_posts(
                 post_type,
                 allow_unpublished=True if admin else False,
                 limit=limit,

@@ -1,6 +1,8 @@
 from datetime import datetime
 from typing import Any
 
+from v2.posts.services.cache import cached
+
 from ..models.builder import PostBuilder
 from ..services.service_validation import ServiceValidator
 from ..utils.exceptions import PostNotFoundError
@@ -73,7 +75,8 @@ class PostsService:
         return post
 
     @staticmethod
-    def list_posts_meta(
+    @cached("get_posts")
+    def get_posts(
         post_type: PostType,
         allow_unpublished: bool = False,
         limit: int | None = None,
