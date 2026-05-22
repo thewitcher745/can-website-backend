@@ -45,12 +45,14 @@ class BasePostsRouter:
         Query parameters:
             limit: Limit the number of posts shown, default None
             vip: If set, only show posts with is_vip of the same value
+            coin: If set, filter results to only posts of the given coin
 
         Returns:
             JSON-ified analysis post + status code
         """
         limit = request.args.get("limit", default=None, type=int)
         is_vip = request.args.get("vip", default=None, type=parse_bool)
+        coin = request.args.get("coin", default=None, type=str)
 
         if not admin:
             BasePostsRouter._validate_post_type(post_type)
@@ -61,6 +63,7 @@ class BasePostsRouter:
                 allow_unpublished=True if admin else False,
                 limit=limit,
                 is_vip=is_vip,
+                coin=coin,
             )
 
             # Serialize, jsonify and return published listed posts, omit type and status if

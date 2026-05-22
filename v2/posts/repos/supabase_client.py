@@ -153,13 +153,19 @@ class SupabaseClient:
         self,
         table: str,
         filters: dict[str, Any] | None = None,
+        contains_filters: dict[str, Any] | None = None,
         limit: int | None = None,
     ) -> list[dict[str, Any]]:
         """Generic SELECT query."""
         query = self._client.table(table).select("*")
+
         if filters:
             for key, value in filters.items():
                 query = query.eq(key, value)
+
+        if contains_filters:
+            for key, value in contains_filters.items():
+                query = query.contains(key, value)
 
         if limit is not None:
             query = query.limit(limit)

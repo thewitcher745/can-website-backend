@@ -74,11 +74,15 @@ class PostRepo:
 
     @staticmethod
     def list_posts(
-        filters: dict[str, Any] = {}, limit: int | None = None
+        filters: dict[str, Any] = {},
+        contains_filters: dict[str, Any] = {},
+        limit: int | None = None,
     ) -> list[ListedAnalysisPost | ListedArticlePost | ListedHighPotentialPost]:
 
         try:
-            rows = supabase_client.db_select(TABLE_NAME, filters, limit)
+            rows = supabase_client.db_select(
+                TABLE_NAME, filters, contains_filters, limit
+            )
         except Exception as e:
             raise RepoError(f"Failed to query posts_meta with filters {filters}: {e}")
 

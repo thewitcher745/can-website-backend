@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Any
 
+from ..models.sanitizers import Sanitizers
 from .cache import CacheManager
 from ..models.builder import PostBuilder
 from ..services.service_validation import ServiceValidator
@@ -79,10 +80,11 @@ class PostsService:
     @staticmethod
     @CacheManager.cached("posts:get_posts")
     def get_posts(
-        post_type: PostType,
+        post_type: PostType | None,
         allow_unpublished: bool = False,
         limit: int | None = None,
         is_vip: bool | None = None,
+        coin: str | None = None,
     ) -> list[ListedAnalysisPost | ListedArticlePost | ListedHighPotentialPost]:
         """
         Returns a list of full listed posts of the given type. Limits to last $limit
@@ -93,20 +95,35 @@ class PostsService:
             limit: Number of posts to return.
             is_vip: If set, only list posts that have the same is_vip field. Only applies
               to analysis posts.
+            coin: If set, analysis posts will be filtered to that coin.
 
         Returns:
             A list of posts without the content field.
         """
-        filters: dict[str, Any] = {"type": post_type}
+        filters: dict[str, Any]  # Filters for text columns
+        contains_filters: dict[
+            str, Any
+        ] = {}  # Filters for array-type columns (tags, coins, etc.)
+
+        if post_type is not None:
+            filters = {"type": post_type}
+        else:
+            filters = {}
 
         if is_vip is not None:
             if post_type == "analysis":  # is_vip is only defined for analysis posts.
                 filters["is_vip"] = is_vip
 
+        if coin is not None:
+            if post_type == "analysis":  # only analysis posts have the "coins" field
+                contains_filters["coins"] = [Sanitizers.symbol(coin)]
+
         if not allow_unpublished:
             filters["status"] = "published"
 
-        posts = PostRepo.list_posts(filters=filters, limit=limit)
+        posts = PostRepo.list_posts(
+            filters=filters, contains_filters=contains_filters, limit=limit
+        )
 
         return posts
 
