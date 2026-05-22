@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 from flask import Response, jsonify, request
 import logging
 
@@ -30,44 +30,49 @@ class AdminPostsRouter(BasePostsRouter):
     def register_routes():
         """Registers the routes on the app."""
         app.add_url_rule(
-            "/api/v2/admin/<post_type>",
+            "/api/v2/admin/posts",
             view_func=AdminPostsRouter.get_admin_posts,
             methods=["GET"],
         )
         app.add_url_rule(
-            "/api/v2/admin/<post_type>/<slug>",
+            "/api/v2/admin/posts/<post_type>/<slug>",
             view_func=AdminPostsRouter.get_admin_post,
             methods=["GET"],
         )
         app.add_url_rule(
-            "/api/v2/admin/<post_type>/<slug>",
+            "/api/v2/admin/posts/<post_type>/<slug>",
             view_func=AdminPostsRouter.delete_post,
             methods=["DELETE"],
         )
         app.add_url_rule(
-            "/api/v2/admin/<post_type>",
+            "/api/v2/admin/posts/<post_type>",
             view_func=AdminPostsRouter.create_post,
             methods=["POST"],
         )
         app.add_url_rule(
-            "/api/v2/admin/<post_type>/<slug>",
+            "/api/v2/admin/posts/<post_type>/<slug>",
             view_func=AdminPostsRouter.update_post,
             methods=["PUT"],
         )
 
     @staticmethod
     @AuthManager.auth_required
-    def get_admin_posts(post_type: PostType) -> tuple[Response, int]:
+    def get_admin_posts() -> tuple[Response, int]:
         """
         Get list of posts, admin side.
 
         Query parameters:
+
             limit: Limit the number of posts shown, default None
             vip: If set, only show posts with is_vip of the same value
 
         Returns:
             JSON-ified post + status code
         """
+        post_type = request.args.get("post_type", None)
+        if post_type is not None:
+            post_type = cast(PostType, request.args.get("post_type", None))
+
         return BasePostsRouter.get_posts(post_type, admin=True)
 
     @staticmethod

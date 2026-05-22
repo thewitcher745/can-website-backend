@@ -13,8 +13,16 @@ class BasePostsRouter:
     """Base class containing shared methods between Admin and PublicPostsRouter."""
 
     @staticmethod
-    def _validate_post_type(post_type: str) -> tuple[Response, int] | None:
+    def _validate_post_type(post_type: str | None) -> tuple[Response, int] | None:
         """Validate the post type from the URL is valid."""
+        if post_type is None:
+            return jsonify(
+                {
+                    "error": "invalid_post_type",
+                    "message": f"Invalid post type. Must be one of: {ValidPostTypes}",
+                }
+            ), 400
+
         if post_type not in ValidPostTypes:
             return jsonify(
                 {
@@ -24,7 +32,9 @@ class BasePostsRouter:
             ), 400
 
     @staticmethod
-    def get_posts(post_type: PostType, admin: bool = False) -> tuple[Response, int]:
+    def get_posts(
+        post_type: PostType | None, admin: bool = False
+    ) -> tuple[Response, int]:
         """
         Get list of analysis posts.
 
@@ -42,7 +52,8 @@ class BasePostsRouter:
         limit = request.args.get("limit", default=None, type=int)
         is_vip = request.args.get("vip", default=None, type=parse_bool)
 
-        BasePostsRouter._validate_post_type(post_type)
+        if not admin:
+            BasePostsRouter._validate_post_type(post_type)
 
         try:
             listed_posts = PostsService.get_posts(

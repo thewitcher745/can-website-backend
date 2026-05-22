@@ -15,12 +15,12 @@ class PublicPostsRouter(BasePostsRouter):
     def register_routes():
         """Registers the routes on the app."""
         app.add_url_rule(
-            "/api/v2/<post_type>",
+            "/api/v2/posts/<post_type>",
             view_func=PublicPostsRouter.get_public_posts,
             methods=["GET"],
         )
         app.add_url_rule(
-            "/api/v2/<post_type>/<slug>",
+            "/api/v2/posts/<post_type>/<slug>",
             view_func=PublicPostsRouter.get_public_post,
             methods=["GET"],
         )
