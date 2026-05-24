@@ -12,6 +12,7 @@ ALLOWED_ORIGINS = [
     "https://can-trading.com",  # Replace with your actual Netlify domain
     "https://can-website-staging.netlify.app",  # Staging
     "http://localhost:3000",  # For local development
+    "http://127.0.0.1:3000",  # For local development
 ]
 
 # Enable CORS with specific origins
