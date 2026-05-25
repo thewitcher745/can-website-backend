@@ -8,7 +8,7 @@ class EditorJsBlock(BaseModel):
 
 
 class EditorJsBody(BaseModel):
-    time: int
+    time: str
     version: str
     blocks: list[EditorJsBlock]
 

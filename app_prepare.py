@@ -21,7 +21,7 @@ cors = CORS(
     resources={
         r"/*": {
             "origins": ALLOWED_ORIGINS,
-            "methods": ["GET", "POST", "OPTIONS", "DELETE"],
+            "methods": ["GET", "POST", "OPTIONS", "DELETE", "PUT"],
             "allow_headers": ["Content-Type", "Authorization"],
         }
     },

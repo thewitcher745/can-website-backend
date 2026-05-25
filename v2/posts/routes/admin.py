@@ -69,9 +69,9 @@ class AdminPostsRouter(BasePostsRouter):
         Returns:
             JSON-ified post + status code
         """
-        post_type = request.args.get("post_type", None)
+        post_type = request.args.get("type", None)
         if post_type is not None:
-            post_type = cast(PostType, request.args.get("post_type", None))
+            post_type = cast(PostType, request.args.get("type", None))
 
         return BasePostsRouter.get_posts(post_type, admin=True)
 
