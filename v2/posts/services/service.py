@@ -181,3 +181,9 @@ class PostsService:
 
         CacheManager.invalidate_prefix("posts:get_post")
         CacheManager.invalidate_prefix("posts:get_posts")
+
+    @staticmethod
+    @CacheManager.cached("posts:get_posts", ttl=900)
+    def get_slugs(post_type: PostType) -> list[str]:
+        """Gets all slugs for the given post type."""
+        return PostRepo.list_slugs(post_type)

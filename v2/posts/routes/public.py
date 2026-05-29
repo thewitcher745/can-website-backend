@@ -1,6 +1,7 @@
-from flask import Response
+from flask import Response, jsonify
 
 from app_prepare import app
+from v2.posts.services import PostsService
 from .base import BasePostsRouter
 from ..models.base import PostType
 
@@ -22,6 +23,11 @@ class PublicPostsRouter(BasePostsRouter):
         app.add_url_rule(
             "/api/v2/posts/<post_type>/<slug>",
             view_func=PublicPostsRouter.get_public_post,
+            methods=["GET"],
+        )
+        app.add_url_rule(
+            "/api/v2/posts/slugs/<post_type>",
+            view_func=PublicPostsRouter.get_slugs_of_type,
             methods=["GET"],
         )
 
@@ -48,3 +54,15 @@ class PublicPostsRouter(BasePostsRouter):
             JSON-ified post
         """
         return BasePostsRouter.get_post(post_type, slug)
+
+    @staticmethod
+    def get_slugs_of_type(post_type: PostType) -> tuple[Response, int]:
+        """
+        Get list of slugs in a given post type.
+
+        Returns:
+            JSON-ified list of slugs
+        """
+        BasePostsRouter._validate_post_type(post_type)
+
+        return jsonify({"data": PostsService.get_slugs(post_type)}), 200
