@@ -23,7 +23,7 @@ class CryptoHeatmap:
             requests.HTTPError: If the request fails.
             ValueError: If the response is not valid JSON or is not a list.
         """
-        cookies = os.getenv("COINDESK_AUTH_KEY")
+        cookies = {"auth_key": os.getenv("COINDESK_AUTH_KEY")}
 
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
