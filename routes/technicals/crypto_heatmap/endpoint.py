@@ -15,6 +15,6 @@ def get_heatmap():
     # If no cache is found, fetch data again, and set the cache.
     if not data:
         data = CryptoHeatmap.fetch_data()
-        cache.set("heatmap", data, timeout=120)
+        cache.set("heatmap", data, timeout=3600)
 
     return jsonify(data)
