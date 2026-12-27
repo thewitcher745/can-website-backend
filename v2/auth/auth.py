@@ -12,6 +12,8 @@ from app_prepare import app
 
 logger = logging.getLogger(__name__)
 
+ADMIN_TOKEN_LIFETIME = timedelta(days=7)
+
 P = ParamSpec("P")
 T = TypeVar("T")
 
@@ -62,13 +64,13 @@ class AuthManager:
             username: The admin username to embed in the token.
 
         Returns:
-            Encoded JWT token string with 2-hour expiration.
+            Encoded JWT token string with the configured admin lifetime.
         """
         now = datetime.now(timezone.utc)
         payload = {
             "sub": username,
             "iat": int(now.timestamp()),
-            "exp": int((now + timedelta(hours=2)).timestamp()),
+            "exp": int((now + ADMIN_TOKEN_LIFETIME).timestamp()),
             "type": "admin",
         }
 
@@ -181,7 +183,13 @@ class AuthManager:
 
         token = AuthManager._issue_admin_token(username)
 
-        return jsonify({"token": token, "token_type": "Bearer", "expires_in": 7200})
+        return jsonify(
+            {
+                "token": token,
+                "token_type": "Bearer",
+                "expires_in": int(ADMIN_TOKEN_LIFETIME.total_seconds()),
+            }
+        )
 
     @staticmethod
     @auth_required
